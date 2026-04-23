@@ -8,6 +8,7 @@ import { errorMiddleware } from './presentation/middlewares/error.middleware';
 import { notFoundMiddleware } from './presentation/middlewares/not-found.middleware';
 import { requestIdMiddleware } from './presentation/middlewares/request-id.middleware';
 import { apiRouter } from './presentation/routes';
+import { docsRouter } from './presentation/routes/docs.routes';
 
 export const createApp = () => {
   const app = express();
@@ -29,6 +30,7 @@ export const createApp = () => {
   );
 
   app.use(env.API_BASE_PATH, apiRouter);
+  app.use('/docs', docsRouter);
   app.use(notFoundMiddleware);
   app.use(errorMiddleware);
 

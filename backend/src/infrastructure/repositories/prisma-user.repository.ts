@@ -37,6 +37,28 @@ export class PrismaUserRepository implements UserRepository {
     return user ? this.toEntity(user) : null;
   }
 
+  async findByWalletAddress(walletAddress: string): Promise<UserEntity | null> {
+    const user = await prisma.user.findUnique({ where: { walletAddress } });
+    return user ? this.toEntity(user) : null;
+  }
+
+  async updateWalletAddress(userId: string, walletAddress: string): Promise<UserEntity> {
+    try {
+      const user = await prisma.user.update({
+        where: { id: userId },
+        data: { walletAddress }
+      });
+
+      return this.toEntity(user);
+    } catch (error) {
+      if (isUniqueConstraintError(error)) {
+        throw new AppError('Wallet address is already connected to another user', 'WALLET_ALREADY_CONNECTED', 409);
+      }
+
+      throw error;
+    }
+  }
+
   private toEntity(user: PrismaUser): UserEntity {
     return {
       id: user.id,

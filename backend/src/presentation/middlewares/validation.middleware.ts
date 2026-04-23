@@ -1,10 +1,10 @@
 import { RequestHandler } from 'express';
-import { AnyZodObject, z } from 'zod';
+import { ZodTypeAny, z } from 'zod';
 
 type ValidationSchemas = {
-  body?: AnyZodObject;
-  query?: AnyZodObject;
-  params?: AnyZodObject;
+  body?: ZodTypeAny;
+  query?: ZodTypeAny;
+  params?: ZodTypeAny;
 };
 
 export const validate =
@@ -15,7 +15,7 @@ export const validate =
     }
 
     if (schemas.query) {
-      req.query = schemas.query.parse(req.query) as z.infer<AnyZodObject>;
+      req.query = schemas.query.parse(req.query) as z.infer<ZodTypeAny>;
     }
 
     if (schemas.params) {

@@ -33,6 +33,25 @@ class InMemoryUserRepository implements UserRepository {
   async findById(id: string): Promise<UserEntity | null> {
     return this.users.get(id) ?? null;
   }
+
+  async findByWalletAddress(walletAddress: string): Promise<UserEntity | null> {
+    return Array.from(this.users.values()).find((user) => user.walletAddress === walletAddress) ?? null;
+  }
+
+  async updateWalletAddress(userId: string, walletAddress: string): Promise<UserEntity> {
+    const user = this.users.get(userId);
+
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    const updated = {
+      ...user,
+      walletAddress
+    };
+    this.users.set(userId, updated);
+    return updated;
+  }
 }
 
 describe('AuthService', () => {

@@ -16,3 +16,17 @@ describe('GET /api/v1/health', () => {
     expect(response.body.data.uptimeSeconds).toEqual(expect.any(Number));
   });
 });
+
+describe('GET /docs/openapi.json', () => {
+  it('serves the OpenAPI document', async () => {
+    const response = await request(createApp()).get('/docs/openapi.json').expect(200);
+
+    expect(response.body).toMatchObject({
+      openapi: '3.0.3',
+      info: {
+        title: 'DePIN Wi-Fi Marketplace API'
+      }
+    });
+    expect(response.body.paths['/wallet/connect']).toBeDefined();
+  });
+});

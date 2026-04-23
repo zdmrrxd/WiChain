@@ -2,7 +2,47 @@
   "project_name": "depin-wifi-marketplace",
   "spec_version": "2.0",
   "language": "en",
-  "goal": "Build a real DePIN-style neighborhood Wi-Fi marketplace where hotspot owners register internet-sharing hotspots, users discover nearby hotspots, purchase access packages through Monad Testnet blockchain payments, start sessions, track remaining time, and rate service quality. Frontend and backend must live in separate folders. Backend must follow layered architecture. Frontend must be able to start before backend completion using this contract as the source of truth.",
+  "goal": "Build a hackathon-ready DePIN-style neighborhood Wi-Fi marketplace where hotspot owners register internet-sharing hotspots, users discover nearby hotspots, purchase access packages through Monad Testnet blockchain payments, start sessions, track remaining time, and rate service quality. Frontend and backend must live in separate folders. Backend must follow layered architecture. Frontend must be able to start before backend completion using this contract as the source of truth.",
+  "hackathon_scope": {
+    "enabled": true,
+    "priority_mode": "strict",
+    "instruction": "Future work must focus only on hackathon-critical tasks in this section. Do not implement optional production-only items unless this scope is explicitly changed.",
+    "required_tasks": [
+      "POST /api/v1/wallet/connect",
+      "Initial Prisma migration",
+      "Seed/demo bootstrap",
+      "Environment and local setup documentation",
+      "Swagger/OpenAPI docs route",
+      "Frontend/backend contract verification",
+      "Keep this spec aligned to the reduced hackathon scope"
+    ],
+    "active_backend_scope": [
+      "Auth",
+      "Wallet connect",
+      "Hotspots",
+      "Packages",
+      "Payments",
+      "Sessions",
+      "Ratings",
+      "Owner analytics",
+      "Admin users/hotspots",
+      "Prisma migration",
+      "Seed demo data",
+      "OpenAPI docs"
+    ],
+    "deferred_until_after_hackathon": [
+      "Docker Compose",
+      "Refresh token persistence and rotation",
+      "Advanced security hardening",
+      "Structured logging",
+      "Performance optimization for aggregate rating sorting",
+      "Non-critical integration tests",
+      "Extra refactors",
+      "Production-only improvements",
+      "Redis session timers/cache",
+      "CI/CD"
+    ]
+  },
   "delivery_mode": {
     "frontend_can_start_before_backend": true,
     "source_of_truth": "This file defines architecture, API contracts, validation, response schemas, business rules, enums, frontend routes, blockchain flow, and mocking rules.",
