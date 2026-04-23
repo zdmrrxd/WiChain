@@ -1,0 +1,15 @@
+process.env.NODE_ENV = 'test';
+process.env.PORT = '4000';
+process.env.API_BASE_PATH = '/api/v1';
+process.env.DATABASE_URL = 'postgresql://postgres:postgres@localhost:5432/depin_wifi_marketplace_test?schema=public';
+process.env.JWT_ACCESS_SECRET = 'test-access-secret-with-at-least-thirty-two-characters';
+process.env.JWT_REFRESH_SECRET = 'test-refresh-secret-with-at-least-thirty-two-characters';
+process.env.JWT_ACCESS_EXPIRES_IN = '15m';
+process.env.JWT_REFRESH_EXPIRES_IN = '7d';
+process.env.CORS_ORIGIN = 'http://localhost:3000';
+process.env.RATE_LIMIT_WINDOW_MS = '900000';
+process.env.RATE_LIMIT_MAX = '100';
+process.env.MONAD_CHAIN_ID = '10143';
+process.env.MONAD_RPC_URL = 'https://testnet-rpc.monad.xyz';
+process.env.PAYMENT_CONTRACT_ADDRESS = '0x0000000000000000000000000000000000000000';
+process.env.PLATFORM_WALLET_ADDRESS = '0x0000000000000000000000000000000000000000';

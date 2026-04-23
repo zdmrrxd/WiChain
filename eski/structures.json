@@ -1,0 +1,334 @@
+{
+  "purpose": "Frontend can start before backend completion with stable API contracts, validation rules, response schemas, and mock strategy.",
+  "api_contract_version": "1.1",
+  "backend": {
+    "base_url": "/api/v1",
+    "headers": {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer <token>"
+    },
+    "response_format": {
+      "success": {
+        "success": true,
+        "message": "optional",
+        "data": {}
+      },
+      "error": {
+        "success": false,
+        "message": "Readable error",
+        "code": "VALIDATION_ERROR",
+        "errors": [
+          {
+            "field": "email",
+            "message": "Invalid email"
+          }
+        ]
+      }
+    },
+    "status_codes": {
+      "200": "OK",
+      "201": "Created",
+      "400": "Bad Request",
+      "401": "Unauthorized",
+      "403": "Forbidden",
+      "404": "Not Found",
+      "409": "Conflict",
+      "422": "Validation Error",
+      "500": "Internal Server Error"
+    },
+    "enums": {
+      "userRole": ["USER", "NODE_OWNER", "ADMIN"],
+      "hotspotStatus": ["DRAFT", "ACTIVE", "OFFLINE", "SUSPENDED"],
+      "paymentStatus": ["PENDING", "CONFIRMED", "FAILED", "EXPIRED"],
+      "sessionStatus": ["PENDING", "ACTIVE", "ENDED", "EXPIRED"],
+      "sortOptions": ["price", "distance", "rating", "speed"]
+    },
+    "validation_rules": {
+      "auth.register": {
+        "name": { "required": true, "min": 2, "max": 80 },
+        "email": { "required": true, "format": "email", "max": 120 },
+        "password": { "required": true, "min": 8, "max": 64 },
+        "role": { "required": true, "enum": ["USER", "NODE_OWNER"] }
+      },
+      "auth.login": {
+        "email": { "required": true, "format": "email" },
+        "password": { "required": true, "min": 8 }
+      },
+      "wallet.connect": {
+        "walletAddress": { "required": true, "format": "evm_address" }
+      },
+      "hotspot.create": {
+        "title": { "required": true, "min": 3, "max": 120 },
+        "description": { "required": true, "min": 10, "max": 1000 },
+        "city": { "required": true, "min": 2, "max": 80 },
+        "address": { "required": true, "min": 5, "max": 250 },
+        "latitude": { "required": true, "type": "number" },
+        "longitude": { "required": true, "type": "number" },
+        "downloadSpeed": { "required": true, "type": "number", "min": 1 },
+        "uploadSpeed": { "required": true, "type": "number", "min": 1 },
+        "pricePerHour": { "required": true, "type": "number", "min": 0 }
+      },
+      "package.create": {
+        "hotspotId": { "required": true, "format": "uuid" },
+        "name": { "required": true, "min": 2, "max": 60 },
+        "durationMinutes": { "required": true, "type": "integer", "min": 5 },
+        "priceNativeToken": { "required": true, "type": "string" },
+        "maxDevices": { "required": true, "type": "integer", "min": 1, "max": 10 }
+      },
+      "payment.verify": {
+        "packageId": { "required": true, "format": "uuid" },
+        "txHash": { "required": true, "format": "evm_tx_hash" }
+      },
+      "rating.create": {
+        "hotspotId": { "required": true, "format": "uuid" },
+        "score": { "required": true, "type": "integer", "min": 1, "max": 5 },
+        "comment": { "required": false, "max": 500 }
+      }
+    },
+    "pagination_contract": {
+      "query": {
+        "page": "number >= 1",
+        "limit": "number between 1 and 100"
+      },
+      "response": {
+        "items": [],
+        "pagination": {
+          "page": 1,
+          "limit": 12,
+          "totalItems": 120,
+          "totalPages": 10
+        }
+      }
+    },
+    "endpoint_responses": {
+      "GET /hotspots": {
+        "data": {
+          "items": [
+            {
+              "id": "uuid",
+              "title": "Cafe WiFi",
+              "description": "Fast hotspot",
+              "city": "Ankara",
+              "address": "string",
+              "latitude": 0,
+              "longitude": 0,
+              "downloadSpeed": 100,
+              "uploadSpeed": 20,
+              "pricePerHour": 1.5,
+              "rating": 4.7,
+              "reviewCount": 12,
+              "distanceKm": 1.8,
+              "status": "ACTIVE",
+              "ownerId": "uuid",
+              "createdAt": "ISO_DATE"
+            }
+          ],
+          "pagination": {
+            "page": 1,
+            "limit": 12,
+            "totalItems": 1,
+            "totalPages": 1
+          }
+        }
+      },
+      "GET /hotspots/:id": {
+        "data": {
+          "id": "uuid",
+          "title": "Cafe WiFi",
+          "description": "Fast hotspot",
+          "city": "Ankara",
+          "address": "string",
+          "latitude": 0,
+          "longitude": 0,
+          "downloadSpeed": 100,
+          "uploadSpeed": 20,
+          "pricePerHour": 1.5,
+          "rating": 4.7,
+          "reviewCount": 12,
+          "status": "ACTIVE",
+          "owner": {
+            "id": "uuid",
+            "name": "Owner Name"
+          }
+        }
+      },
+      "GET /hotspots/:id/packages": {
+        "data": [
+          {
+            "id": "uuid",
+            "hotspotId": "uuid",
+            "name": "1 Hour",
+            "durationMinutes": 60,
+            "priceNativeToken": "0.05",
+            "maxDevices": 1,
+            "isActive": true
+          }
+        ]
+      },
+      "POST /payments/prepare": {
+        "data": {
+          "paymentId": "uuid",
+          "packageId": "uuid",
+          "amount": "0.05",
+          "currency": "MON",
+          "chainId": 10143,
+          "contractAddress": "0x...",
+          "recipientAddress": "0x...",
+          "paymentStatus": "PENDING",
+          "expiresAt": "ISO_DATE"
+        }
+      },
+      "POST /payments/verify": {
+        "data": {
+          "purchaseId": "uuid",
+          "paymentStatus": "CONFIRMED",
+          "txHash": "0x..."
+        }
+      },
+      "POST /sessions/start": {
+        "data": {
+          "id": "uuid",
+          "purchaseId": "uuid",
+          "hotspotId": "uuid",
+          "status": "ACTIVE",
+          "startedAt": "ISO_DATE",
+          "endsAt": "ISO_DATE",
+          "remainingSeconds": 3600
+        }
+      },
+      "GET /sessions/active": {
+        "data": {
+          "id": "uuid",
+          "status": "ACTIVE",
+          "remainingSeconds": 3200,
+          "startedAt": "ISO_DATE",
+          "endsAt": "ISO_DATE"
+        }
+      },
+      "GET /analytics/owner": {
+        "data": {
+          "summary": {
+            "totalHotspots": 3,
+            "totalRevenue": "12.40",
+            "totalSessions": 19,
+            "averageRating": 4.6
+          },
+          "revenueSeries": [
+            {
+              "date": "2026-04-23",
+              "value": "1.25"
+            }
+          ]
+        }
+      },
+      "GET /auth/me": {
+        "data": {
+          "id": "uuid",
+          "name": "string",
+          "email": "string",
+          "role": "USER",
+          "walletAddress": "0x...",
+          "createdAt": "ISO_DATE"
+        }
+      }
+    }
+  },
+  "frontend": {
+    "route_guards": {
+      "/dashboard": ["USER", "NODE_OWNER", "ADMIN"],
+      "/owner": ["NODE_OWNER", "ADMIN"],
+      "/admin": ["ADMIN"],
+      "/checkout/[packageId]": ["USER", "NODE_OWNER", "ADMIN"],
+      "/session": ["USER", "NODE_OWNER", "ADMIN"],
+      "/profile": ["USER", "NODE_OWNER", "ADMIN"]
+    },
+    "redirect_rules": {
+      "afterLogin.USER": "/dashboard",
+      "afterLogin.NODE_OWNER": "/owner",
+      "afterLogin.ADMIN": "/admin",
+      "unauthorized": "/login",
+      "forbidden": "/"
+    },
+    "query_keys": {
+      "authMe": ["auth", "me"],
+      "hotspots": ["hotspots", "list"],
+      "hotspotDetail": ["hotspots", "detail", "id"],
+      "packages": ["packages", "hotspotId"],
+      "activeSession": ["sessions", "active"],
+      "ownerAnalytics": ["analytics", "owner"]
+    },
+    "service_contracts": {
+      "auth.service.ts": ["register", "login", "getMe"],
+      "wallet.service.ts": ["connectWallet"],
+      "hotspot.service.ts": ["getHotspots", "getHotspotById", "createHotspot", "updateHotspot", "deleteHotspot"],
+      "package.service.ts": ["getPackagesByHotspot", "createPackage", "updatePackage"],
+      "payment.service.ts": ["preparePayment", "verifyPayment"],
+      "session.service.ts": ["startSession", "endSession", "getActiveSession"],
+      "rating.service.ts": ["createRating"],
+      "analytics.service.ts": ["getOwnerAnalytics"]
+    },
+    "ui_states": {
+      "required_on_all_async_pages": ["loading", "empty", "error", "success"],
+      "error_display": {
+        "401": "Please log in",
+        "403": "You do not have access",
+        "404": "Resource not found",
+        "409": "Conflict detected",
+        "422": "Please check form fields",
+        "500": "Something went wrong"
+      }
+    }
+  },
+  "blockchain": {
+    "network": {
+      "name": "Monad Testnet",
+      "chainId": 10143,
+      "currencySymbol": "MON"
+    },
+    "frontend_payment_flow": [
+      "User clicks pay",
+      "Frontend requests /payments/prepare",
+      "Frontend sends wallet transaction",
+      "Frontend gets txHash",
+      "Frontend calls /payments/verify",
+      "If confirmed, frontend enables session start"
+    ],
+    "wallet_errors": [
+      "WALLET_NOT_CONNECTED",
+      "WRONG_NETWORK",
+      "USER_REJECTED_TRANSACTION",
+      "INSUFFICIENT_FUNDS",
+      "TX_FAILED"
+    ]
+  },
+  "mocking_for_frontend_now": {
+    "enabled_when_backend_missing": true,
+    "rule": "Mock responses must exactly match success/error contract and endpoint response schemas.",
+    "mock_files": [
+      "mocks/auth.me.json",
+      "mocks/hotspots.list.json",
+      "mocks/hotspot.detail.json",
+      "mocks/packages.list.json",
+      "mocks/payment.prepare.json",
+      "mocks/payment.verify.json",
+      "mocks/session.active.json",
+      "mocks/analytics.owner.json"
+    ]
+  },
+  "business_rules": [
+    "Only one active session per user",
+    "Payment must be confirmed before session start",
+    "Offline or suspended hotspot cannot be purchased",
+    "Only users with completed session can rate hotspot",
+    "Owner cannot rate own hotspot",
+    "Only hotspot owner or admin can edit hotspot",
+    "Only package owner or admin can edit package"
+  ],
+  "developer_notes": [
+    "Frontend should rely on endpoint contract, not backend implementation details.",
+    "All IDs are uuid strings.",
+    "All dates are ISO strings.",
+    "All money-like blockchain values should be treated as strings in API responses.",
+    "Do not block frontend progress for backend completion."
+  ]
+}

@@ -1,0 +1,378 @@
+{
+  "project_name": "depin-wifi-marketplace",
+  "goal": "Build a real DePIN-style neighborhood Wi-Fi marketplace where hotspot owners register internet-sharing nodes, users discover nearby hotspots, purchase access packages through Monad Testnet blockchain payments, start sessions, track remaining time, and rate service quality. The project must use separate frontend and backend folders. Backend must follow layered architecture.",
+  "language": "en",
+  "instructions": {
+    "general": [
+      "Build the project from scratch in a professional but student-project friendly way.",
+      "Keep code clean, modular, scalable, maintainable, and production-like.",
+      "Use separate frontend and backend folders.",
+      "After every meaningful milestone, write updates into a file named progress.",
+      "Each progress entry must include: date, completed work, next step, blockers, assumptions.",
+      "Append new entries, never delete old entries.",
+      "Make smart engineering decisions when requirements are not explicit.",
+      "Use short comments only where useful.",
+      "Use environment variables for secrets and configuration.",
+      "Provide complete runnable source code with README.md setup instructions."
+    ],
+
+    "root_structure": [
+      "frontend/",
+      "backend/",
+      "README.md",
+      "progress"
+    ],
+
+    "backend": {
+      "stack": [
+        "Node.js",
+        "TypeScript",
+        "Express.js",
+        "PostgreSQL",
+        "Prisma ORM",
+        "JWT Authentication",
+        "Ethers.js",
+        "Redis (optional for session timers/cache)"
+      ],
+
+      "architecture": "layered architecture",
+
+      "layers": {
+        "presentation": [
+          "routes",
+          "controllers",
+          "request validation",
+          "DTO mapping",
+          "middlewares"
+        ],
+        "application": [
+          "services",
+          "use cases",
+          "business orchestration"
+        ],
+        "domain": [
+          "entities",
+          "interfaces",
+          "business rules",
+          "value objects"
+        ],
+        "infrastructure": [
+          "database",
+          "repositories",
+          "blockchain integrations",
+          "config",
+          "logging"
+        ]
+      },
+
+      "structure": [
+        "backend/src/presentation",
+        "backend/src/application",
+        "backend/src/domain",
+        "backend/src/infrastructure",
+        "backend/src/shared",
+        "backend/tests"
+      ],
+
+      "roles": [
+        "USER",
+        "NODE_OWNER",
+        "ADMIN"
+      ],
+
+      "entities": [
+        "User",
+        "HotspotNode",
+        "Package",
+        "Purchase",
+        "Session",
+        "Transaction",
+        "Rating"
+      ],
+
+      "database_design": {
+        "User": [
+          "id",
+          "name",
+          "email",
+          "passwordHash",
+          "walletAddress",
+          "role",
+          "createdAt"
+        ],
+        "HotspotNode": [
+          "id",
+          "ownerId",
+          "title",
+          "description",
+          "city",
+          "address",
+          "latitude",
+          "longitude",
+          "pricePerHour",
+          "downloadSpeed",
+          "uploadSpeed",
+          "isOnline",
+          "status",
+          "createdAt"
+        ],
+        "Package": [
+          "id",
+          "hotspotId",
+          "name",
+          "durationMinutes",
+          "priceUsd",
+          "priceNativeToken",
+          "maxDevices",
+          "isActive"
+        ],
+        "Purchase": [
+          "id",
+          "userId",
+          "packageId",
+          "txHash",
+          "paymentStatus",
+          "expiresAt",
+          "createdAt"
+        ],
+        "Session": [
+          "id",
+          "userId",
+          "purchaseId",
+          "hotspotId",
+          "startedAt",
+          "endedAt",
+          "remainingSeconds",
+          "status"
+        ],
+        "Transaction": [
+          "id",
+          "userId",
+          "hotspotOwnerId",
+          "amount",
+          "tokenSymbol",
+          "network",
+          "txHash",
+          "status",
+          "createdAt"
+        ],
+        "Rating": [
+          "id",
+          "userId",
+          "hotspotId",
+          "score",
+          "comment",
+          "createdAt"
+        ]
+      },
+
+      "business_rules": [
+        "A user can only have one active session at a time.",
+        "A package must be purchased before session start.",
+        "A session starts only after confirmed blockchain payment.",
+        "When package time expires, session auto-ends.",
+        "Only users with completed sessions can leave ratings.",
+        "One rating per completed purchase.",
+        "Node owners cannot rate their own nodes.",
+        "Inactive or offline hotspots cannot start new sessions.",
+        "Only hotspot owner or admin can edit hotspot.",
+        "Deleted hotspots remain in history but are hidden publicly."
+      ],
+
+      "features": [
+        "User registration/login",
+        "JWT access token authentication",
+        "Refresh-token ready auth structure",
+        "Wallet connect support",
+        "Create hotspot",
+        "Update hotspot",
+        "Delete hotspot",
+        "List hotspots",
+        "Get hotspot details",
+        "Search by city",
+        "Search by distance using coordinates",
+        "Search by price",
+        "Search by speed",
+        "Search by availability",
+        "Pagination",
+        "Sorting",
+        "Create packages",
+        "Purchase package via Monad Testnet",
+        "Verify blockchain transaction",
+        "Start session",
+        "End session",
+        "Auto-expire sessions",
+        "Remaining time tracking",
+        "Owner dashboard",
+        "Revenue analytics",
+        "Ratings and reviews",
+        "Admin-ready management APIs"
+      ],
+
+      "blockchain_payment": {
+        "network": "Monad Testnet",
+        "requirements": [
+          "Use Ethers.js for wallet and contract interaction",
+          "Connect MetaMask from frontend",
+          "Deploy a simple payment smart contract on Monad Testnet",
+          "Users pay with native testnet token",
+          "Store txHash in database",
+          "Backend verifies on-chain payment before granting access",
+          "Prevent duplicate payment processing",
+          "Support failed and pending transactions"
+        ],
+        "smart_contract_functions": [
+          "payForPackage(packageId)",
+          "withdrawOwnerBalance()",
+          "getPaymentDetails(txHash)"
+        ]
+      },
+
+      "security": [
+        "bcrypt password hashing",
+        "JWT auth",
+        "Helmet",
+        "CORS",
+        "Rate limiting",
+        "Input validation",
+        "Sanitize malformed requests",
+        "Ownership checks",
+        "Role-based authorization"
+      ],
+
+      "api_rules": [
+        "RESTful API",
+        "Consistent response format",
+        "Centralized error middleware",
+        "Validation middleware",
+        "Swagger/OpenAPI docs",
+        "Versioned routes (/api/v1)"
+      ]
+    },
+
+    "frontend": {
+      "stack": [
+        "Next.js",
+        "TypeScript",
+        "Tailwind CSS",
+        "React Query",
+        "Axios",
+        "Ethers.js"
+      ],
+
+      "structure": [
+        "frontend/app",
+        "frontend/components",
+        "frontend/hooks",
+        "frontend/services",
+        "frontend/types",
+        "frontend/lib"
+      ],
+
+      "pages": [
+        "Landing Page",
+        "Login",
+        "Register",
+        "Dashboard",
+        "Hotspots List",
+        "Hotspot Details",
+        "Purchase Page",
+        "Active Session",
+        "Owner Panel",
+        "Admin Panel",
+        "Profile"
+      ],
+
+      "ui_features": [
+        "Modern responsive UI",
+        "Dark mode",
+        "Toast notifications",
+        "Loading states",
+        "Error states",
+        "Empty states",
+        "Map + list hotspot discovery",
+        "Hotspot cards",
+        "Session countdown timer",
+        "Wallet connect button",
+        "Revenue charts"
+      ],
+
+      "frontend_logic": [
+        "JWT auth flow",
+        "Protected routes",
+        "Wallet connection",
+        "Monad payment trigger",
+        "Transaction confirmation UI",
+        "API integration",
+        "Search filters",
+        "Countdown timer",
+        "Dashboard statistics"
+      ]
+    },
+
+    "map_and_location": {
+      "requirements": [
+        "Use Leaflet or Google Maps",
+        "Show hotspot pins",
+        "Use browser geolocation",
+        "Calculate nearby hotspots by coordinates",
+        "Distance formula can use Haversine"
+      ]
+    },
+
+    "testing": {
+      "required": [
+        "Unit tests for services",
+        "Integration tests for auth and payments",
+        "API tests for hotspot flow",
+        "Session expiration tests",
+        "Validation tests"
+      ]
+    },
+
+    "devops": {
+      "optional_but_recommended": [
+        "Docker Compose for frontend/backend/db",
+        "Seed script",
+        "ESLint",
+        "Prettier",
+        "GitHub Actions CI"
+      ]
+    },
+
+    "progress_file_rules": [
+      "File name must be exactly: progress",
+      "Append entries only",
+      "Format: Date | Done | Next | Issues | Notes"
+    ],
+
+    "delivery_order": [
+      "Create folder structure",
+      "Initialize backend",
+      "Create layered architecture skeleton",
+      "Setup PostgreSQL + Prisma",
+      "Implement auth",
+      "Implement hotspot module",
+      "Implement package module",
+      "Create Monad smart contract",
+      "Integrate blockchain payment flow",
+      "Implement session system",
+      "Build frontend UI",
+      "Connect frontend to backend",
+      "Add map/location features",
+      "Testing",
+      "Polish UI",
+      "Write README",
+      "Final progress update"
+    ],
+
+    "output_expectation": [
+      "Return complete source code",
+      "Return folder structure",
+      "Return smart contract code",
+      "Return setup instructions",
+      "Return sample .env files",
+      "Ensure local run works"
+    ]
+  }
+}
